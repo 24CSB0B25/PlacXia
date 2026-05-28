@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Recruiter Dashboard — Placxia</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">🏢</div>
+                <div>
+                    <div class="logo-text">Placxia</div>
+                    <div class="logo-sub">Recruiter Portal</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Navigation</div>
+                <a class="nav-item active" data-tab="overview" onclick="switchTab('overview',this)"><span
+                        class="nav-icon">📊</span> Overview</a>
+                <a class="nav-item" data-tab="postjob" onclick="switchTab('postjob',this)"><span
+                        class="nav-icon">➕</span> Post Job</a>
+                <a class="nav-item" data-tab="jobs" onclick="switchTab('jobs',this)"><span class="nav-icon">💼</span> My
+                    Jobs</a>
+                <a class="nav-item" data-tab="applicants" onclick="switchTab('applicants',this)"><span
+                        class="nav-icon">👥</span> Applicants</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="avatarEl">?</div>
+                    <div>
+                        <div class="user-name" id="userNameEl">—</div>
+                        <div class="user-role">Recruiter</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                    onclick="Auth.logout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-title" id="pageTitle">Overview</div>
+                <div class="topbar-actions">
+                    <div class="notif-btn" id="notifBtn" onclick="toggleNotif()">🔔<span class="notif-badge"
+                            id="notifBadge">0</span></div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- OVERVIEW -->
+                <section id="panel-overview" class="tab-section active">
+                    <div class="page-header">
+                        <h1 id="welcomeTitle">Welcome!</h1>
+                        <p>Your recruitment overview</p>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon si-blue">💼</div>
+                            <div>
+                                <div class="stat-value" id="r-jobs">—</div>
+                                <div class="stat-label">Job Postings</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-cyan">👥</div>
+                            <div>
+                                <div class="stat-value" id="r-apps">—</div>
+                                <div class="stat-label">Total Applicants</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-yellow">📋</div>
+                            <div>
+                                <div class="stat-value" id="r-shortlisted">—</div>
+                                <div class="stat-label">Shortlisted</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-green">🎉</div>
+                            <div>
+                                <div class="stat-value" id="r-offered">—</div>
+                                <div class="stat-label">Offers Made</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom:16px;font-size:1rem;">Recent Job Postings</h3>
+                        <div id="overviewJobsList"></div>
+                    </div>
+                </section>
+
+                <!-- POST JOB -->
+                <section id="panel-postjob" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>Post a New Job</h1>
+                        <p>Fill in the job details below</p>
+                    </div>
+                    <div class="card" style="max-width:680px;">
+                        <div id="postJobMsg" class="alert" style="display:none;"></div>
+                        <form id="postJobForm">
+                            <div class="form-group"><label class="form-label">Job Title *</label><input
+                                    class="form-control" id="jTitle" required placeholder="e.g. Software Engineer">
+                            </div>
+                            <div class="form-group"><label class="form-label">Job Description</label><textarea
+                                    class="form-control" id="jDesc"
+                                    placeholder="Describe the role, responsibilities, and requirements…"></textarea>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                                <div class="form-group"><label class="form-label">Location</label><input
+                                        class="form-control" id="jLocation" placeholder="Bangalore / Remote"></div>
+                                <div class="form-group"><label class="form-label">Job Type</label>
+                                    <select class="form-control" id="jType">
+                                        <option value="full_time">Full Time</option>
+                                        <option value="internship">Internship</option>
+                                        <option value="part_time">Part Time</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label class="form-label">Salary (LPA)</label><input
+                                        class="form-control" id="jSalary" type="number" step="0.1" min="0"
+                                        placeholder="12.00"></div>
+                                <div class="form-group"><label class="form-label">Application Deadline</label><input
+                                        class="form-control" id="jDeadline" type="date"></div>
+                                <div class="form-group"><label class="form-label">Minimum CGPA</label><input
+                                        class="form-control" id="jCgpa" type="number" step="0.1" min="0" max="10"
+                                        placeholder="7.0" value="0"></div>
+                                <div class="form-group"><label class="form-label">Backlog Allowed?</label>
+                                    <select class="form-control" id="jBacklog">
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Eligible Branches (select multiple)</label>
+                                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+                                    ${['CSE','IT','ECE','EEE','ME','CE'].map(b => `
+                                    <label
+                                        style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem;color:var(--text-secondary);">
+                                        <input type="checkbox" name="branch" value="${b}"
+                                            style="accent-color:var(--primary);"> ${b}
+                                    </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" type="submit" id="postJobBtn">Post Job →</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- MY JOBS -->
+                <section id="panel-jobs" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>My Job Postings</h1>
+                    </div>
+                    <div id="myJobsList"></div>
+                </section>
+
+                <!-- APPLICANTS -->
+                <section id="panel-applicants" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>Applicants</h1>
+                        <p>Review and manage candidates</p>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <select class="form-control" style="max-width:320px;" id="jobFilterSelect"
+                            onchange="loadApplicants()">
+                            <option value="">All Jobs</option>
+                        </select>
+                    </div>
+                    <div id="applicantsList"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION POPUP -->
+    <div class="notif-popup" id="notifPopup">
+        <div class="notif-header"><strong style="font-size:0.9rem;">Notifications</strong><button
+                class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button></div>
+        <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script>
+        let myJobs = [], allApplicants = [];
+
+        async function init() {
+            const user = await Auth.init('recruiter');
+            if (!user) return;
+            el('userNameEl').textContent = user.name;
+            el('avatarEl').textContent = initials(user.name);
+            el('welcomeTitle').textContent = `Welcome, ${user.name.split(' ')[0]}! 🏢`;
+            await Promise.all([loadMyJobs(), loadNotifications()]);
+            setInterval(loadNotifications, 30000);
+        }
+
+        async function loadMyJobs() {
+            try {
+                const data = await API.get('/api/recruiter/jobs.php');
+                myJobs = data.jobs || [];
+                el('r-jobs').textContent = myJobs.length;
+                const totalApps = myJobs.reduce((s, j) => s + parseInt(j.applicant_count || 0), 0);
+                el('r-apps').textContent = totalApps;
+
+                // Load all applicants for stats
+                const appData = await API.get('/api/recruiter/applicants.php');
+                allApplicants = appData.applicants || [];
+                el('r-shortlisted').textContent = allApplicants.filter(a => a.status === 'shortlisted').length;
+                el('r-offered').textContent = allApplicants.filter(a => a.status === 'offered').length;
+
+                renderOverviewJobs();
+                renderMyJobs();
+                populateJobFilter();
+            } catch (e) { showToast('Failed to load data', 'error'); }
+        }
+
+        function renderOverviewJobs() {
+            const c = el('overviewJobsList');
+            if (!myJobs.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">💼</div><h3>No jobs posted yet</h3><p>Post your first job opening.</p></div>'; return; }
+            c.innerHTML = `<div class="table-wrapper"><table>
+    <thead><tr><th>Title</th><th>Status</th><th>Type</th><th>Salary</th><th>Applicants</th><th>Deadline</th></tr></thead>
+    <tbody>${myJobs.map(j => `<tr>
+      <td style="font-weight:600;">${j.title}</td>
+      <td><span class="badge badge-${j.status}">${j.status}</span></td>
+      <td><span class="badge badge-${j.job_type}">${j.job_type?.replace('_', ' ')}</span></td>
+      <td>${formatCurrency(j.salary_lpa)}</td>
+      <td><strong>${j.applicant_count}</strong></td>
+      <td>${formatDate(j.deadline)}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+        }
+
+        function renderMyJobs() {
+            const c = el('myJobsList');
+            if (!myJobs.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">💼</div><h3>No jobs yet</h3><p>Go to "Post Job" to add openings.</p></div>'; return; }
+            c.innerHTML = myJobs.map(j => `
+    <div class="job-card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div class="job-title">${j.title}</div>
+          <div class="job-meta" style="margin-top:8px;">
+            <span>📍 ${j.location || 'N/A'}</span>
+            <span>💰 ${formatCurrency(j.salary_lpa)}</span>
+            <span>📊 Min CGPA: ${j.min_cgpa}</span>
+            <span>👥 ${j.applicant_count} applicants</span>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;">
+            <span class="badge badge-${j.status}">${j.status}</span>
+            <span class="badge badge-${j.job_type}">${j.job_type?.replace('_', ' ')}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <button class="btn btn-outline btn-sm" onclick="viewApplicantsFor(${j.id})">View Applicants</button>
+        </div>
+      </div>
+      ${j.description ? `<p style="margin-top:12px;font-size:0.85rem;color:var(--text-muted);line-height:1.7;">${j.description.slice(0, 180)}…</p>` : ''}
+    </div>
+  `).join('');
+        }
+
+        function populateJobFilter() {
+            const sel = el('jobFilterSelect');
+            myJobs.forEach(j => {
+                const opt = document.createElement('option');
+                opt.value = j.id; opt.textContent = j.title;
+                sel.appendChild(opt);
+            });
+        }
+
+        function viewApplicantsFor(jobId) {
+            el('jobFilterSelect').value = jobId;
+            switchTab('applicants');
+            loadApplicants();
+        }
+
+        async function loadApplicants() {
+            const jobId = el('jobFilterSelect').value;
+            const url = jobId ? `/api/recruiter/applicants.php?job_id=${jobId}` : '/api/recruiter/applicants.php';
+            try {
+                const data = await API.get(url);
+                const apps = data.applicants || [];
+                const c = el('applicantsList');
+                if (!apps.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><h3>No applicants yet</h3></div>'; return; }
+                c.innerHTML = `<div class="table-wrapper"><table>
+      <thead><tr><th>Student</th><th>Branch</th><th>CGPA</th><th>Skills</th><th>Applied For</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${apps.map(a => `<tr>
+        <td>
+          <div style="font-weight:600;">${a.student_name}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">${a.student_email}</div>
+        </td>
+        <td>${a.branch || '—'}</td>
+        <td><strong>${a.cgpa || '—'}</strong></td>
+        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.skills || '—'}</td>
+        <td>${a.job_title}</td>
+        <td><span class="badge badge-${a.status}">${a.status?.replace(/_/g, ' ')}</span></td>
+        <td>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" style="background:rgba(16,185,129,0.15);color:var(--success);border:1px solid rgba(16,185,129,0.3);" onclick="updateStatus(${a.id},'shortlisted')">Shortlist</button>
+            <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:var(--warning);border:1px solid rgba(245,158,11,0.3);" onclick="updateStatus(${a.id},'offered')">Offer</button>
+            <button class="btn btn-sm" style="background:var(--danger-soft);color:var(--danger);border:1px solid rgba(239,68,68,0.3);" onclick="updateStatus(${a.id},'rejected')">Reject</button>
+          </div>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+            } catch (e) { showToast('Failed to load applicants', 'error'); }
+        }
+
+        async function updateStatus(appId, status) {
+            try {
+                await API.patch('/api/recruiter/shortlist.php', { application_id: appId, status });
+                showToast(`Candidate ${status}!`, 'success');
+                loadApplicants();
+                loadMyJobs();
+            } catch (ex) { showToast(ex.message, 'error'); }
+        }
+
+        document.getElementById('postJobForm')?.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = el('postJobBtn'); const msg = el('postJobMsg');
+            btn.disabled = true; btn.textContent = 'Posting…'; msg.style.display = 'none';
+            const branches = [...document.querySelectorAll('input[name="branch"]:checked')].map(c => c.value);
+            const body = {
+                title: el('jTitle').value,
+                description: el('jDesc').value,
+                location: el('jLocation').value,
+                job_type: el('jType').value,
+                salary_lpa: parseFloat(el('jSalary').value) || null,
+                deadline: el('jDeadline').value || null,
+                min_cgpa: parseFloat(el('jCgpa').value) || 0,
+                backlog_allowed: parseInt(el('jBacklog').value),
+                allowed_branches: branches,
+            };
+            try {
+                await API.post('/api/recruiter/jobs.php', body);
+                msg.className = 'alert alert-success'; msg.textContent = '✓ Job posted! Awaiting officer approval.'; msg.style.display = 'flex';
+                document.getElementById('postJobForm').reset();
+                showToast('Job submitted for approval!', 'success');
+                loadMyJobs();
+            } catch (ex) {
+                msg.className = 'alert alert-error'; msg.textContent = ex.message; msg.style.display = 'flex';
+            } finally { btn.disabled = false; btn.textContent = 'Post Job →'; }
+        });
+
+        const panels = ['overview', 'postjob', 'jobs', 'applicants'];
+        function switchTab(tab) {
+            panels.forEach(p => { const s = document.getElementById(`panel-${p}`); if (s) s.style.display = p === tab ? 'block' : 'none'; });
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.tab === tab));
+            document.getElementById('pageTitle').textContent = { overview: 'Overview', postjob: 'Post Job', jobs: 'My Jobs', applicants: 'Applicants' }[tab] || tab;
+            if (tab === 'applicants') loadApplicants();
+        }
+
+        function toggleNotif() { el('notifPopup').classList.toggle('open'); }
+        async function markAllRead() { await API.post('/api/notifications.php', { ids: 'all' }).catch(() => { }); loadNotifications(); }
+        document.addEventListener('click', e => { if (!el('notifPopup')?.contains(e.target) && !el('notifBtn')?.contains(e.target)) el('notifPopup')?.classList.remove('open'); });
+        init();
+    </script>
+</body>
+
+</html>

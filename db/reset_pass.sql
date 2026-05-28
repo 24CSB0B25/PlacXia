@@ -1,0 +1,2 @@
+ALTER USER 'root'@'localhost' IDENTIFIED BY 'placxia123';
+FLUSH PRIVILEGES;

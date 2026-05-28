@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Dashboard — Placxia</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+
+<body>
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">🎓</div>
+                <div>
+                    <div class="logo-text">Placxia</div>
+                    <div class="logo-sub">Student Portal</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Navigation</div>
+                <a class="nav-item active" data-tab="overview" onclick="switchTab('overview',this)">
+                    <span class="nav-icon">📊</span> Overview
+                </a>
+                <a class="nav-item" data-tab="jobs" onclick="switchTab('jobs',this)">
+                    <span class="nav-icon">💼</span> Browse Jobs
+                </a>
+                <a class="nav-item" data-tab="applications" onclick="switchTab('applications',this)">
+                    <span class="nav-icon">📋</span> My Applications
+                </a>
+                <a class="nav-item" data-tab="profile" onclick="switchTab('profile',this)">
+                    <span class="nav-icon">👤</span> My Profile
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="avatarEl">?</div>
+                    <div>
+                        <div class="user-name" id="userNameEl">—</div>
+                        <div class="user-role">Student</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                    onclick="Auth.logout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-title" id="pageTitle">Overview</div>
+                <div class="topbar-actions">
+                    <div class="notif-btn" id="notifBtn" onclick="toggleNotif()">
+                        🔔 <span class="notif-badge" id="notifBadge">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- ─── OVERVIEW TAB ─────────────────────── -->
+                <section id="panel-overview" class="tab-section active">
+                    <div class="page-header">
+                        <h1 id="welcomeTitle">Good morning!</h1>
+                        <p>Here's your placement at a glance.</p>
+                    </div>
+                    <div class="stats-grid" id="studentStats">
+                        <div class="stat-card">
+                            <div class="stat-icon si-blue">💼</div>
+                            <div>
+                                <div class="stat-value" id="s-jobs">—</div>
+                                <div class="stat-label">Open Jobs</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-cyan">📋</div>
+                            <div>
+                                <div class="stat-value" id="s-apps">—</div>
+                                <div class="stat-label">Applications</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-yellow">🕒</div>
+                            <div>
+                                <div class="stat-value" id="s-pending">—</div>
+                                <div class="stat-label">In Review</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon si-green">✅</div>
+                            <div>
+                                <div class="stat-value" id="s-offered">—</div>
+                                <div class="stat-label">Offers</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                        <div class="card">
+                            <h3 style="margin-bottom:16px;font-size:1rem;">📅 Recent Applications</h3>
+                            <div id="recentApps">
+                                <div class="skeleton" style="height:60px;margin-bottom:10px;"></div>
+                                <div class="skeleton" style="height:60px;"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 style="margin-bottom:16px;font-size:1rem;">🏆 Profile Strength</h3>
+                            <div id="profileStrength"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── JOBS TAB ─────────────────────────── -->
+                <section id="panel-jobs" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>Browse Jobs</h1>
+                        <p>Jobs automatically filtered by your eligibility</p>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+                        <div class="search-box" style="flex:1;min-width:220px;">
+                            <span class="search-icon">🔍</span>
+                            <input class="form-control" id="jobSearch" placeholder="Search jobs, companies…"
+                                oninput="filterJobs()">
+                        </div>
+                        <select class="form-control" style="width:160px;" id="jobTypeFilter" onchange="filterJobs()">
+                            <option value="">All Types</option>
+                            <option value="full_time">Full Time</option>
+                            <option value="internship">Internship</option>
+                        </select>
+                        <select class="form-control" style="width:160px;" id="eligFilter" onchange="filterJobs()">
+                            <option value="">All Jobs</option>
+                            <option value="eligible">Eligible Only</option>
+                        </select>
+                    </div>
+                    <div id="jobsList"></div>
+                </section>
+
+                <!-- ─── APPLICATIONS TAB ──────────────────── -->
+                <section id="panel-applications" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>My Applications</h1>
+                        <p>Track your application statuses in real time</p>
+                    </div>
+                    <div id="applicationsList"></div>
+                </section>
+
+                <!-- ─── PROFILE TAB ───────────────────────── -->
+                <section id="panel-profile" class="tab-section" style="display:none;">
+                    <div class="page-header">
+                        <h1>My Profile</h1>
+                        <p>Keep your profile up to date for better opportunities</p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:24px;">
+                        <div class="card" style="height:fit-content;">
+                            <div style="text-align:center;padding:16px 0;">
+                                <div id="bigAvatar"
+                                    style="width:80px;height:80px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;margin:0 auto 14px;">
+                                    ?</div>
+                                <div id="profileName" style="font-size:1.1rem;font-weight:700;">—</div>
+                                <div id="profileBranch"
+                                    style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">—</div>
+                                <div id="profileCgpa"
+                                    style="margin-top:12px;font-size:1.6rem;font-weight:800;color:var(--primary-light);">
+                                    —</div>
+                                <div style="font-size:0.75rem;color:var(--text-muted);">CGPA</div>
+                            </div>
+                            <div id="resumeSection"
+                                style="margin-top:16px;text-align:center;font-size:0.85rem;color:var(--text-muted);">
+                                No resume uploaded
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 style="margin-bottom:20px;">Edit Profile</h3>
+                            <div id="profileMsg" class="alert" style="display:none;"></div>
+                            <form id="profileForm">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                                    <div class="form-group"><label class="form-label">Full Name</label><input
+                                            class="form-control" id="pName" required></div>
+                                    <div class="form-group"><label class="form-label">Phone</label><input
+                                            class="form-control" id="pPhone"></div>
+                                    <div class="form-group"><label class="form-label">Roll Number</label><input
+                                            class="form-control" id="pRoll"></div>
+                                    <div class="form-group"><label class="form-label">Branch</label>
+                                        <select class="form-control" id="pBranch">
+                                            <option>CSE</option>
+                                            <option>IT</option>
+                                            <option>ECE</option>
+                                            <option>EEE</option>
+                                            <option>ME</option>
+                                            <option>CE</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group"><label class="form-label">CGPA</label><input
+                                            class="form-control" id="pCgpa" type="number" min="0" max="10" step="0.01">
+                                    </div>
+                                    <div class="form-group"><label class="form-label">Semester</label><input
+                                            class="form-control" id="pSemester" type="number" min="1" max="8"></div>
+                                    <div class="form-group"><label class="form-label">LinkedIn URL</label><input
+                                            class="form-control" id="pLinkedin" type="url"></div>
+                                    <div class="form-group"><label class="form-label">GitHub URL</label><input
+                                            class="form-control" id="pGithub" type="url"></div>
+                                </div>
+                                <div class="form-group"><label class="form-label">Skills (comma-separated)</label><input
+                                        class="form-control" id="pSkills" placeholder="Python, Java, React"></div>
+                                <button class="btn btn-primary" type="submit" id="profileSaveBtn">Save Profile</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION POPUP -->
+    <div class="notif-popup" id="notifPopup">
+        <div class="notif-header">
+            <strong style="font-size:0.9rem;">Notifications</strong>
+            <button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <!-- APPLY MODAL -->
+    <div class="modal-overlay" id="applyModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="applyJobTitle">Apply for Job</span>
+                <button class="modal-close">✕</button>
+            </div>
+            <div id="applyError" class="alert alert-error" style="display:none;"></div>
+            <div class="form-group">
+                <label class="form-label">Cover Letter (optional)</label>
+                <textarea class="form-control" id="coverLetter"
+                    placeholder="Briefly explain why you're a great fit…"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('applyModal')">Cancel</button>
+                <button class="btn btn-primary" id="submitApplyBtn" onclick="submitApplication()">Submit
+                    Application</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/auth.js"></script>
+    <script>
+        let allJobs = [], allApps = [], currentJobId = null;
+        const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+
+        async function init() {
+            const user = await Auth.init('student');
+            if (!user) return;
+            el('userNameEl').textContent = user.name;
+            el('avatarEl').textContent = initials(user.name);
+            el('welcomeTitle').textContent = `${greeting()}, ${user.name.split(' ')[0]}! 👋`;
+            await Promise.all([loadJobs(), loadApplications(), loadProfile(), loadNotifications()]);
+            setInterval(loadNotifications, 30000);
+        }
+
+        async function loadJobs() {
+            try {
+                const data = await API.get('/api/student/jobs.php');
+                allJobs = data.jobs || [];
+                el('s-jobs').textContent = allJobs.filter(j => j.eligible).length;
+                renderJobs(allJobs);
+            } catch (e) { el('s-jobs').textContent = '—'; }
+        }
+
+        function renderJobs(jobs) {
+            const container = el('jobsList');
+            if (!jobs.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon">💼</div><h3>No jobs available</h3><p>Check back soon for new opportunities.</p></div>'; return; }
+            container.innerHTML = jobs.map(j => `
+    <div class="job-card ${j.eligible ? '' : 'ineligible'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div class="job-title">${j.title}</div>
+          <div class="job-company">🏢 ${j.company_name}</div>
+          <div class="job-meta">
+            <span>📍 ${j.location || 'Remote'}</span>
+            <span>💰 ${formatCurrency(j.salary_lpa)}</span>
+            <span>📅 Deadline: ${formatDate(j.deadline)}</span>
+            <span>📊 Min CGPA: ${j.min_cgpa}</span>
+          </div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="badge badge-${j.job_type}">${j.job_type?.replace('_', ' ')}</span>
+            <span class="badge ${j.eligible ? 'badge-eligible' : 'badge-ineligible'}">${j.eligible ? '✓ Eligible' : '✗ Not Eligible'}</span>
+            ${j.allowed_branches?.length ? j.allowed_branches.map(b => `<span class="chip">${b}</span>`).join('') : ''}
+          </div>
+          ${!j.eligible && j.ineligible_reasons?.length ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--danger);">⚠ ${j.ineligible_reasons.join(', ')}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+          ${j.already_applied
+                    ? `<span class="badge badge-applied" style="padding:8px 14px;">✓ Applied</span>`
+                    : j.eligible
+                        ? `<button class="btn btn-primary btn-sm" onclick="openApply(${j.id},'${j.title.replace(/'/g, "\\'")}')">Apply Now</button>`
+                        : `<button class="btn btn-ghost btn-sm" disabled>Not Eligible</button>`
+                }
+        </div>
+      </div>
+      ${j.description ? `<p style="margin-top:14px;font-size:0.85rem;color:var(--text-muted);line-height:1.7;">${j.description.slice(0, 200)}${j.description.length > 200 ? '…' : ''}</p>` : ''}
+    </div>
+  `).join('');
+        }
+
+        function filterJobs() {
+            const q = el('jobSearch').value.toLowerCase();
+            const type = el('jobTypeFilter').value;
+            const elig = el('eligFilter').value;
+            const filtered = allJobs.filter(j => {
+                const matchQ = !q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q);
+                const matchT = !type || j.job_type === type;
+                const matchE = !elig || (elig === 'eligible' && j.eligible);
+                return matchQ && matchT && matchE;
+            });
+            renderJobs(filtered);
+        }
+
+        function openApply(jobId, jobTitle) {
+            currentJobId = jobId;
+            el('applyJobTitle').textContent = `Apply — ${jobTitle}`;
+            el('coverLetter').value = '';
+            el('applyError').style.display = 'none';
+            openModal('applyModal');
+        }
+
+        async function submitApplication() {
+            const btn = el('submitApplyBtn');
+            const err = el('applyError');
+            btn.disabled = true; btn.textContent = 'Submitting…';
+            err.style.display = 'none';
+            try {
+                await API.post('/api/student/apply.php', { job_id: currentJobId, cover_letter: el('coverLetter').value });
+                closeModal('applyModal');
+                showToast('Application submitted successfully!', 'success');
+                await Promise.all([loadJobs(), loadApplications()]);
+            } catch (ex) {
+                err.textContent = ex.message; err.style.display = 'flex';
+            } finally { btn.disabled = false; btn.textContent = 'Submit Application'; }
+        }
+
+        async function loadApplications() {
+            try {
+                const data = await API.get('/api/student/applications.php');
+                allApps = data.applications || [];
+                el('s-apps').textContent = allApps.length;
+                el('s-pending').textContent = allApps.filter(a => ['applied', 'shortlisted'].includes(a.status)).length;
+                el('s-offered').textContent = allApps.filter(a => a.status === 'offered').length;
+                renderApplications();
+                renderRecentApps();
+            } catch (_) { }
+        }
+
+        function renderApplications() {
+            const c = el('applicationsList');
+            if (!allApps.length) { c.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>No applications yet</h3><p>Apply for jobs to track them here.</p></div>'; return; }
+            c.innerHTML = `<div class="table-wrapper"><table>
+    <thead><tr><th>Job</th><th>Company</th><th>Type</th><th>Salary</th><th>Status</th><th>Applied</th><th>Interview</th></tr></thead>
+    <tbody>${allApps.map(a => `
+      <tr>
+        <td style="font-weight:600;">${a.job_title}</td>
+        <td>${a.company_name}</td>
+        <td><span class="badge badge-${a.job_type}">${a.job_type?.replace('_', ' ')}</span></td>
+        <td>${formatCurrency(a.salary_lpa)}</td>
+        <td><span class="badge badge-${a.status}">${a.status?.replace(/_/g, ' ')}</span></td>
+        <td>${formatDate(a.applied_at)}</td>
+        <td>${a.interview_at ? `📅 ${formatDate(a.interview_at)} · ${a.interview_venue || 'TBD'}` : '—'}</td>
+      </tr>
+    `).join('')}</tbody>
+  </table></div>`;
+        }
+
+        function renderRecentApps() {
+            const c = el('recentApps');
+            const recent = allApps.slice(0, 3);
+            if (!recent.length) { c.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No applications yet.</p>'; return; }
+            c.innerHTML = recent.map(a => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:0.9rem;font-weight:600;">${a.job_title}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">${a.company_name}</div>
+      </div>
+      <span class="badge badge-${a.status}">${a.status?.replace(/_/g, ' ')}</span>
+    </div>
+  `).join('');
+        }
+
+        async function loadProfile() {
+            try {
+                const data = await API.get('/api/student/profile.php');
+                const p = data.profile;
+                if (!p) return;
+                el('pName').value = p.name || '';
+                el('pPhone').value = p.phone || '';
+                el('pRoll').value = p.roll_number || '';
+                el('pBranch').value = p.branch || 'CSE';
+                el('pCgpa').value = p.cgpa || '';
+                el('pSemester').value = p.semester || '';
+                el('pLinkedin').value = p.linkedin_url || '';
+                el('pGithub').value = p.github_url || '';
+                el('pSkills').value = p.skills || '';
+                el('profileName').textContent = p.name;
+                el('profileBranch').textContent = `${p.branch} · Sem ${p.semester}`;
+                el('profileCgpa').textContent = p.cgpa;
+                el('bigAvatar').textContent = initials(p.name);
+                renderProfileStrength(p);
+            } catch (_) { }
+        }
+
+        function renderProfileStrength(p) {
+            const checks = [
+                ['Name', !!p.name], ['Phone', !!p.phone], ['CGPA', !!p.cgpa],
+                ['Skills', !!p.skills], ['LinkedIn', !!p.linkedin_url], ['GitHub', !!p.github_url], ['Resume', !!p.resume_path]
+            ];
+            const score = Math.round(checks.filter(c => c[1]).length / checks.length * 100);
+            el('profileStrength').innerHTML = `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px;">
+        <span>Profile Completeness</span><span style="color:var(--primary-light);font-weight:700;">${score}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${score}%"></div></div>
+    </div>
+    ${checks.map(([label, done]) => `
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:0.85rem;color:${done ? 'var(--text-secondary)' : 'var(--text-muted)'};">
+        <span>${done ? '✅' : '⬜'}</span> ${label}
+      </div>
+    `).join('')}
+  `;
+        }
+
+        document.getElementById('profileForm')?.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = el('profileSaveBtn'); const msg = el('profileMsg');
+            btn.disabled = true; btn.textContent = 'Saving…'; msg.style.display = 'none';
+            try {
+                await API.post('/api/student/profile.php', {
+                    name: el('pName').value, phone: el('pPhone').value, roll_number: el('pRoll').value,
+                    branch: el('pBranch').value, cgpa: el('pCgpa').value, semester: el('pSemester').value,
+                    linkedin_url: el('pLinkedin').value, github_url: el('pGithub').value, skills: el('pSkills').value
+                });
+                msg.className = 'alert alert-success'; msg.textContent = '✓ Profile saved!'; msg.style.display = 'flex';
+                showToast('Profile updated!', 'success');
+                loadProfile();
+            } catch (ex) {
+                msg.className = 'alert alert-error'; msg.textContent = ex.message; msg.style.display = 'flex';
+            } finally { btn.disabled = false; btn.textContent = 'Save Profile'; }
+        });
+
+        const panels = ['overview', 'jobs', 'applications', 'profile'];
+        function switchTab(tab, el_) {
+            panels.forEach(p => { const s = document.getElementById(`panel-${p}`); if (s) s.style.display = p === tab ? 'block' : 'none'; });
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.tab === tab));
+            document.getElementById('pageTitle').textContent = { overview: 'Overview', jobs: 'Browse Jobs', applications: 'My Applications', profile: 'My Profile' }[tab] || tab;
+        }
+
+        function toggleNotif() { el('notifPopup').classList.toggle('open'); }
+        async function markAllRead() {
+            await API.post('/api/notifications.php', { ids: 'all' }).catch(() => { });
+            loadNotifications();
+        }
+        document.addEventListener('click', e => { if (!el('notifPopup')?.contains(e.target) && !el('notifBtn')?.contains(e.target)) el('notifPopup')?.classList.remove('open'); });
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Sign In — Placxia</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--grad-hero);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 0 16px;
+        }
+
+        .auth-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .auth-sub {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 30px;
+        }
+
+        .demo-creds {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+        }
+
+        .demo-creds h4 {
+            color: var(--primary-light);
+            font-size: 0.78rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .demo-creds .cred-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            color: var(--text-secondary);
+        }
+
+        .demo-creds .cred-item span:last-child {
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .auth-divider {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 42%;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .auth-divider::before {
+            left: 0;
+        }
+
+        .auth-divider::after {
+            right: 0;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="/" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:10px;">
+                <div
+                    style="width:42px;height:42px;background:var(--grad-primary);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                    🎓</div>
+                <span style="font-family:var(--font-title);font-size:1.4rem;font-weight:800;">Placxia</span>
+            </a>
+        </div>
+        <div class="auth-box">
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-sub">Sign in to your account</p>
+
+            <div class="demo-creds" id="demoCreds">
+                <h4>🔑 Demo Credentials</h4>
+                <div class="cred-item"><span>Officer</span><span>officer@placxia.edu / password</span></div>
+                <div class="cred-item"><span>Student</span><span>rahul@placxia.edu / student123</span></div>
+                <div class="cred-item"><span>Recruiter</span><span>priya@techcorp.com / password</span></div>
+            </div>
+
+            <div id="loginError" class="alert alert-error" style="display:none;"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input class="form-control" id="email" type="email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" id="password" type="password" placeholder="Enter password" required>
+                </div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" type="submit"
+                    id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="auth-divider">or</div>
+            <div class="auth-footer">
+                Don't have an account? <a href="/auth/register.html">Create one →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        // Redirect if already logged in
+        API.get('/api/auth/me.php').then(d => {
+            window.location.href = { student: '/dashboard/student.html', recruiter: '/dashboard/recruiter.html', officer: '/dashboard/officer.html' }[d.user.role] || '/';
+        }).catch(() => { });
+
+        el('loginForm')?.addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = el('loginBtn');
+            const errBox = el('loginError');
+            btn.textContent = 'Signing in…'; btn.disabled = true;
+            errBox.style.display = 'none';
+            try {
+                const data = await API.post('/api/auth/login.php', {
+                    email: el('email').value,
+                    password: el('password').value,
+                });
+                const role = data.user.role;
+                window.location.href = role === 'officer' ? '/dashboard/officer.html' : role === 'recruiter' ? '/dashboard/recruiter.html' : '/dashboard/student.html';
+            } catch (err) {
+                errBox.textContent = err.message || 'Login failed'; errBox.style.display = 'flex';
+                btn.textContent = 'Sign In'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

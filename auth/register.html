@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Register — Placxia</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--grad-hero);
+            padding: 80px 16px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .auth-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .auth-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .auth-sub {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 28px;
+        }
+
+        .role-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .role-tab.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-light);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media(max-width:480px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="/" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:10px;">
+                <div
+                    style="width:42px;height:42px;background:var(--grad-primary);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                    🎓</div>
+                <span style="font-family:var(--font-title);font-size:1.4rem;font-weight:800;">Placxia</span>
+            </a>
+        </div>
+        <div class="auth-box">
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-sub">Join the platform as a student or recruiter</p>
+
+            <div class="role-tabs">
+                <div class="role-tab active" data-role="student" onclick="selectRole('student')">👨‍🎓 Student</div>
+                <div class="role-tab" data-role="recruiter" onclick="selectRole('recruiter')">🏢 Recruiter</div>
+            </div>
+
+            <div id="regError" class="alert alert-error" style="display:none;"></div>
+            <div id="regSuccess" class="alert alert-success" style="display:none;"></div>
+
+            <form id="registerForm">
+                <input type="hidden" id="roleField" value="student">
+
+                <!-- Common fields -->
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input class="form-control" id="name" type="text" placeholder="Your full name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Email Address</label>
+                    <input class="form-control" id="regEmail" type="email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Password</label>
+                    <input class="form-control" id="regPassword" type="password" placeholder="Min. 6 characters"
+                        required minlength="6">
+                </div>
+
+                <!-- Student-specific fields -->
+                <div id="studentFields">
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label class="form-label" for="rollNumber">Roll Number</label>
+                            <input class="form-control" id="rollNumber" type="text" placeholder="21CSE001">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Phone</label>
+                            <input class="form-control" id="phone" type="tel" placeholder="9876543210">
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label class="form-label" for="branch">Branch</label>
+                            <select class="form-control" id="branch">
+                                <option>CSE</option>
+                                <option>IT</option>
+                                <option>ECE</option>
+                                <option>EEE</option>
+                                <option>ME</option>
+                                <option>CE</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="cgpa">CGPA</label>
+                            <input class="form-control" id="cgpa" type="number" step="0.01" min="0" max="10"
+                                placeholder="8.50">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recruiter-specific fields -->
+                <div id="recruiterFields" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label" for="companyName">Company Name</label>
+                        <input class="form-control" id="companyName" type="text" placeholder="TechCorp India">
+                    </div>
+                    <div class="two-col">
+                        <div class="form-group">
+                            <label class="form-label" for="website">Company Website</label>
+                            <input class="form-control" id="website" type="url" placeholder="https://example.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="industry">Industry</label>
+                            <select class="form-control" id="industry">
+                                <option>Information Technology</option>
+                                <option>Finance</option>
+                                <option>Manufacturing</option>
+                                <option>Healthcare</option>
+                                <option>Consulting</option>
+                                <option>E-Commerce</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" type="submit"
+                    id="regBtn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="/auth/login.html">Sign In →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        // Pre-select role from URL param
+        const urlRole = new URLSearchParams(location.search).get('role');
+        if (urlRole === 'recruiter') selectRole('recruiter');
+
+        function selectRole(role) {
+            document.querySelectorAll('.role-tab').forEach(t => t.classList.toggle('active', t.dataset.role === role));
+            document.getElementById('roleField').value = role;
+            document.getElementById('studentFields').style.display = role === 'student' ? 'block' : 'none';
+            document.getElementById('recruiterFields').style.display = role === 'recruiter' ? 'block' : 'none';
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const btn = document.getElementById('regBtn');
+            const err = document.getElementById('regError');
+            const succ = document.getElementById('regSuccess');
+            btn.textContent = 'Creating account…'; btn.disabled = true;
+            err.style.display = succ.style.display = 'none';
+
+            const role = document.getElementById('roleField').value;
+            const body = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                role,
+            };
+            if (role === 'student') {
+                body.roll_number = document.getElementById('rollNumber').value;
+                body.phone = document.getElementById('phone').value;
+                body.branch = document.getElementById('branch').value;
+                body.cgpa = parseFloat(document.getElementById('cgpa').value) || 0;
+            } else {
+                body.company_name = document.getElementById('companyName').value;
+                body.website = document.getElementById('website').value;
+                body.industry = document.getElementById('industry').value;
+            }
+
+            try {
+                await API.post('/api/auth/register.php', body);
+                succ.textContent = '✓ Account created! Redirecting…';
+                succ.style.display = 'flex';
+                setTimeout(() => {
+                    window.location.href = role === 'recruiter' ? '/dashboard/recruiter.html' : '/dashboard/student.html';
+                }, 1200);
+            } catch (ex) {
+                err.textContent = ex.message || 'Registration failed';
+                err.style.display = 'flex';
+                btn.textContent = 'Create Account'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
